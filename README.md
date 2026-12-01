@@ -305,12 +305,12 @@ Unity Editor; a standalone executable or installer can come later.
 
 ### 4. Background selector
 
--   [ ] Create a background gallery accessible from the sidebar.
--   [ ] Display image thumbnails and filenames.
--   [ ] Allow the user to add their own background images.
--   [ ] Support PNG and JPG images initially.
--   [ ] Indicate the currently selected background.
--   [ ] Save and restore the selected background.
+-   [x] Create a background gallery accessible from the sidebar.
+-   [x] Display image thumbnails and filenames.
+-   [x] Allow the user to add their own background images.
+-   [x] Support PNG and JPG images initially.
+-   [x] Indicate the currently selected background.
+-   [x] Save and restore the selected background.
 
 ### 5. Character animation and expressions
 

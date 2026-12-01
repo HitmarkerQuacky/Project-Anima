@@ -157,12 +157,12 @@ public class AvatarCameraController : MonoBehaviour
 
     public void FacePreset()
     {
-        SetPreset(1.55f, 0.75f);
+        SetPreset(1.50f, 0.75f);
     }
 
     public void UpperBodyPreset()
     {
-        SetPreset(1.15f, 1.6f);
+        SetPreset(1.25f, 1.6f);
     }
 
     public void LowerBodyPreset()

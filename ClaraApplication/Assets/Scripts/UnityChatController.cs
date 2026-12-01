@@ -90,26 +90,66 @@ public class UnityChatController : MonoBehaviour
         SendMessage();
     }
 
+    // public void SendMessage()
+    // {
+    //     if (isWaitingForResponse)
+    //     return;
+
+    //     string text = messageInput.text.Trim();
+
+    //     if (string.IsNullOrWhiteSpace(text))
+    //         return;
+
+    //     // Clear the input before sending.
+    //     messageInput.SetTextWithoutNotify("");
+
+    //     // Remove focus so Enter isn't processed again.
+    //     messageInput.DeactivateInputField();
+
+    //     // Display the user's message.
+    //     CreateMessage(text, true);
+        
+    //     StartCoroutine(SendToPython(text));
+    // }
+
     public void SendMessage()
     {
-        if (isWaitingForResponse)
-        return;
+        // Called by send button or enter key
+        string text = messageInput.text;
 
-        string text = messageInput.text.Trim();
+        if (SubmitMessageText(text))
+        {
+            messageInput.SetTextWithoutNotify("");
+            messageInput.DeactivateInputField();
+        }
+    }
+
+    public void SubmitTranscribedMessage(string transcription)
+    {
+        // Called by ClaraMicrophoneController.
+        SubmitMessageText(transcription);
+    }
+
+    private bool SubmitMessageText(string text)
+    {
+            if (isWaitingForResponse)
+        {
+            Debug.Log("Clara is still processing a message.");
+            return false;
+        }
 
         if (string.IsNullOrWhiteSpace(text))
-            return;
+            return false;
 
-        // Clear the input before sending.
-        messageInput.SetTextWithoutNotify("");
+        text = text.Trim();
 
-        // Remove focus so Enter isn't processed again.
-        messageInput.DeactivateInputField();
-
-        // Display the user's message.
+        // Create the user's message bubble.
         CreateMessage(text, true);
-        
+
+        // Use our existing Python conversation API.
         StartCoroutine(SendToPython(text));
+
+        return true;
     }
 
     private IEnumerator SendToPython(string text)

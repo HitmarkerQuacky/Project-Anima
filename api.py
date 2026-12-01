@@ -1,14 +1,14 @@
 
 from threading import Lock
 
-import requests
-from fastapi import HTTPException, Response
+import requests, os, tempfile
+from fastapi import HTTPException, Response, File, UploadFile
 from tts_client import generate_wav
 from fastapi import FastAPI
 from pydantic import BaseModel
 from langchain_ollama import ChatOllama
 from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
-import emoji, json, math
+import emoji, json, math, speech_to_text
 
 import main as clara
 from database import load_history
@@ -215,3 +215,66 @@ def text_to_speech(request: ChatRequest):
             status_code=502,
             detail=f"Kokoro TTS failed: {error}"
         )
+
+
+@app.post("/transcribe")
+def transcribe_audio(file: UploadFile = File(...)):
+    """Receive a WAV recording from Unity and transcribe it."""
+
+    if not file.filename or not file.filename.lower().endswith(".wav"):
+        raise HTTPException(
+            status_code=400,
+            detail="Expected a WAV audio file."
+        )
+
+    temporary_path = None
+
+    try:
+        # Save to a temporary WAV file for faster-whisper.
+        with tempfile.NamedTemporaryFile(
+            suffix=".wav",
+            delete=False
+        ) as temporary_file:
+
+            temporary_path = temporary_file.name
+
+            # Limit uploads to 10 MB for this first version.
+            audio_data = file.file.read(10 * 1024 * 1024 + 1)
+
+            if len(audio_data) > 10 * 1024 * 1024:
+                raise HTTPException(
+                    status_code=413,
+                    detail="Audio file is too large."
+                )
+
+            if not audio_data:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Empty recording."
+                )
+
+            temporary_file.write(audio_data)
+
+        # Reuse your existing faster-whisper function.
+        transcription = speech_to_text.transcribe_audio(
+            temporary_path
+        ).strip()
+
+        return {"text": transcription}
+
+    except HTTPException:
+        raise
+
+    except Exception as error:
+        print(f"Transcription failed: {error}")
+
+        raise HTTPException(
+            status_code=500,
+            detail="Audio transcription failed."
+        )
+
+    finally:
+        file.file.close()
+
+        if temporary_path and os.path.exists(temporary_path):
+            os.remove(temporary_path)
