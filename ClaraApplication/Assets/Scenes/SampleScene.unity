@@ -7584,9 +7584,10 @@ MonoBehaviour:
   claraAudioSource: {fileID: 2014414410}
   apiUrl: http://127.0.0.1:8001
   proactiveEnabled: 1
-  minIdleMinutes: 1
-  maxIdleMinutes: 1.5
-  initiationChance: 1
+  minIdleMinutes: 5
+  maxIdleMinutes: 10
+  initiationChance: 0.7
+  proactiveCooldownMinutes: 10
   reunionAfterDays: 14
 --- !u!21 &2117704360
 Material:

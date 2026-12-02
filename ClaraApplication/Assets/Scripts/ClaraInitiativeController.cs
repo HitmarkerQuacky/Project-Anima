@@ -23,6 +23,9 @@ public class ClaraInitiativeController : MonoBehaviour
     [Range(0f, 1f)]
     [SerializeField] private float initiationChance = 0.7f;
 
+    [Header("Proactive Cooldown")]
+    [SerializeField] private float proactiveCooldownMinutes = 10f;
+
     [Header("Reunion")]
     [SerializeField] private int reunionAfterDays = 14;
 
@@ -32,6 +35,7 @@ public class ClaraInitiativeController : MonoBehaviour
     private float nextIdleDelay;
 
     private bool hasUserInteracted;
+    private float lastProactiveTime = -1f;
     private bool requestInProgress;
 
     [Serializable]
@@ -103,35 +107,38 @@ public class ClaraInitiativeController : MonoBehaviour
 
     private void Update()
     {
-        if (!proactiveEnabled ||
-            !hasUserInteracted ||
-            requestInProgress)
+        if (!proactiveEnabled || requestInProgress)
             return;
+        
+        float now = Time.realtimeSinceStartup;
 
-        float inactiveSeconds =
-            Time.realtimeSinceStartup - lastUserMessageTime;
+        float inactiveSeconds = now - lastUserMessageTime;
 
         if (inactiveSeconds < nextIdleDelay)
             return;
+        
+        if (lastProactiveTime >= 0f)
+        {
+            float cooldownSeconds = proactiveCooldownMinutes * 60f;
 
+            if (now - lastProactiveTime < cooldownSeconds)
+            return;
+        }
+
+        // Only initiate when Clara and the user are available.
         if (!CanInitiate())
             return;
 
         if (UnityEngine.Random.value <= initiationChance)
         {
             string mode = ChooseMode();
-
+            lastProactiveTime = now;
             StartCoroutine(RequestProactive(mode));
-
-            // Wait for another user message before initiating again.
-            hasUserInteracted = false;
         }
-        else
-        {
-            // Unsuccessful chance: wait another interval.
-            lastUserMessageTime = Time.realtimeSinceStartup;
-            ScheduleNextAttempt();
-        }
+        
+        // Schedule next attempt (does not disable initiative).
+        lastUserMessageTime = now;
+        ScheduleNextAttempt();
     }
 
     private bool CanInitiate()
