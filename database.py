@@ -1,5 +1,6 @@
 import sqlite3
 from langchain_core.messages import HumanMessage, AIMessage
+from datetime import datetime, timezone
 
 DB_PATH = "clara.db"
 
@@ -52,3 +53,32 @@ def load_history(limit=20):
 def reset_history():
     with sqlite3.connect(DB_PATH) as connection:
         connection.execute("DELETE FROM messages")
+
+
+def get_last_user_message_time():
+    """Return the timestamp of the most recent user message."""
+
+    with sqlite3.connect(DB_PATH) as connection:
+        row = connection.execute(
+            """
+            SELECT timestamp
+            FROM messages
+            WHERE role IN ('human', 'user')
+            ORDER BY id DESC
+            LIMIT 1
+            """
+        ).fetchone()
+
+    if row is None:
+        return None
+
+    # SQLite CURRENT_TIMESTAMP uses UTC without a timezone suffix.
+    timestamp = datetime.fromisoformat(
+        row[0].replace(" ", "T")
+    )
+
+    if timestamp.tzinfo is None:
+        timestamp = timestamp.replace(tzinfo=timezone.utc)
+
+    return timestamp.astimezone(timezone.utc)
+

@@ -33,6 +33,15 @@ few_shot_prompt = FewShotChatMessagePromptTemplate(
 # Store the conversation for the current session
 prompt = ChatPromptTemplate.from_messages([
     ("system", system_prompt),
+
+    (
+        "system",
+        "Current system context:\n{system_context}\n\n"
+        "This information is supplied by the application.\n"
+        "Use it when relevant to the conversation.\n"
+        "Do not mention the date or time unnecessarily.\n"
+        "Do not claim acess to other system information."
+    ),
     few_shot_prompt,
     MessagesPlaceholder(variable_name="history"),
     ("human", "{user_input}"),
