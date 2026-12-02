@@ -1,486 +1,121 @@
-[README_Project_Anima.md](https://github.com/user-attachments/files/34671718/README_Project_Anima.md)
-# Project Anima --- Clara
+# Project Anima — Clara
 
 <div align="center">
-  <img
-    src="model/stickers/Clara_Happy.png"
-    alt="Clara --- Happy chibi art"
-    style="display: block; margin-left: auto; margin-right: auto; width: 25%;"/>
+  <img src="model/stickers/Clara_Happy.png" alt="Clara chibi artwork" width="180" />
 </div>
 
-> **Project Anima** is an experimental desktop AI companion built around
-> **Clara**, a customizable 3D character. It combines a local Python
-> conversational-AI backend with a Unity application for avatar
-> presentation, interaction, and a desktop-companion-style interface.
+**Project Anima** is a personal desktop AI companion featuring **Clara**, a 3D anime-style character. It combines a local Python AI backend with a Unity interface for text and voice conversations.
 
-**Status:** Active development · Early prototype\
-**Primary platform:** Windows 11\
-**Current focus:** Unity UI foundation and avatar presentation
+**Status:** In development · Functional prototype  
+**Platform:** Windows 11  
+**Built with:** Unity, Python, Ollama
 
-------------------------------------------------------------------------
-
-## Character preview
+## Meet Clara
 
 <div align="center">
-  <img src="model/Clara.png" alt="Clara --- Project Anima character concept"/>
+  <img src="model/Clara.png" alt="Clara character concept artwork" width="480" />
 </div>
 
-*Character concept artwork generated during development. The
-in-application character is a separate 3D VRM avatar.*
-
-------------------------------------------------------------------------
-
-## Project goals
-
-Project Anima aims to create a personal AI companion that:
-
--   Supports natural text conversations with Clara.
--   Can eventually listen to spoken input and respond with generated
-    speech.
--   Presents Clara as a 3D character inside a polished, avatar-first
-    desktop interface.
--   Supports character expressions, idle animations, and
-    audio-synchronized lip movement.
--   Keeps the core AI services local.
--   Can eventually be shared as a source project with setup
-    instructions. Standalone packaging is a later consideration.
-
-The intended experience is closer to an interactive desktop character
-than a conventional chatbot window. Clara should remain the visual
-centrepiece, while chat and utility panels can be opened, moved, and
-collapsed.
-
-------------------------------------------------------------------------
-
-## Architecture overview
-
-<div align="center">
-  <img
-    src="model/stickers/Clara_Smug.png"
-    alt="Clara --- Smug chibi art"
-    style="display: block; margin-left: auto; margin-right: auto; width: 25%;"/>
-</div>
-
-The project is split into two main parts:
-
-1.  **Python backend** --- conversation generation, conversation
-    storage, speech recognition, and text-to-speech.
-2.  **Unity frontend** --- Clara's 3D avatar, visual presentation,
-    interface, input controls, and audio playback.
-
-The planned connection is a local HTTP API using JSON. Unity will send a
-user's message to the Python backend and receive Clara's response and
-optional metadata.
-
-``` text
-                 PROJECT ANIMA
-                       |
-          +------------+------------+
-          |                         |
-     UNITY FRONTEND            PYTHON BACKEND
-          |                         |
-   - Clara VRM avatar         - LangChain
-   - Desktop-style UI         - Ollama / Qwen3
-   - Camera and presets       - SQLite history
-   - Chat controls            - Speech recognition
-   - Audio playback           - Text-to-speech
-   - Expressions              - Local API (planned)
-          |                         |
-          +------ Local HTTP -------+
-                    (planned)
-```
-
-The local API layer is a planned integration step; the current Python
-prototype has also been used through a command-line workflow.
-
-------------------------------------------------------------------------
-
-## Technology and tools
-
-<div align="center">
-  <img
-    src="model/stickers/Clara_Shocked.png"
-    alt="Clara --- Shocked chibi art"
-    style="display: block; margin-left: auto; margin-right: auto; width: 25%;"/>
-</div>
-
-The following list distinguishes tools already used from components that
-are planned or experimental. Versions are included only where known.
-
-### Python backend
-
-``` text
-  -----------------------------------------------------------------------
-  Tool / technology       Purpose                 Status
-  ----------------------- ----------------------- -----------------------
-  **Python**              Main backend            In use
-                          programming language.   
-
-  **LangChain**           Organizes the LLM       In use
-                          conversation flow and   
-                          message context.        
-
-  **Ollama**              Runs the language model In use
-                          locally.                
-
-  **Qwen3 8B (GGUF)**     Current local           In use
-                          conversational model    
-                          used through Ollama.    
-
-  **SQLite**              Stores persistent       In use
-                          conversation history    
-                          locally.                
-
-  **faster-whisper**      Speech-to-text          Integrated / available
-                          transcription.          in the Python project
-
-  **Whisper**             Speech-recognition      In use through
-                          model family used       faster-whisper
-                          through faster-whisper. 
-
-  **PyAudio**             Microphone/audio input  Used in the Python
-                          handling.               voice-input workflow
-
-  **Kokoro TTS**          Generates spoken        Current TTS approach
-                          responses from Clara's  
-                          text.                   
+*Clara's concept artwork. Her in-app appearance uses a separate 3D VRM avatar.*
 
-  **FastAPI**             Intended local HTTP API Planned
-                          between Python and      
-                          Unity.                  
-  -----------------------------------------------------------------------
-```
-
-Python modules have included:
-
--   `main.py` --- conversation/application entry point.
--   `database.py` --- SQLite conversation persistence.
--   `speech_to_text.py` --- microphone capture and transcription
-    workflow.
--   `tts_client.py` --- client for the local Kokoro text-to-speech
-    service.
+## What works now
 
-File names and responsibilities may change as the backend is refactored
-for Unity integration.
-
-### Unity frontend
-
-``` text
-  -----------------------------------------------------------------------
-  Tool / technology       Purpose                 Status
-  ----------------------- ----------------------- -----------------------
-  **Unity 2022.3.18f1     Main application and 3D In use
-  LTS**                   presentation            
-                          environment.            
-
-  **C#**                  Unity scripts and       In use
-                          frontend behaviour.     
-
-  **UniVRM**              Imports and supports    In use
-                          VRM avatars in Unity.   
-
-  **VRM 1.0**             Avatar format used by   In use
-                          Clara's imported 3D     
-                          model.                  
-
-  **Unity UI (uGUI /      Sidebar, chat window,   In use
-  Canvas)**               buttons, and interface  
-                          layout.                 
-
-  **TextMeshPro**         UI text and message     In use
-                          input.                  
-
-  **Render Texture +      Planned isolated        Planned
-  RawImage**              avatar-camera           
-                          presentation inside the 
-                          UI.                     
-
-  **Unity Event System**  UI interaction, button  In use
-                          events, and             
-                          pointer/drag handling.  
-  -----------------------------------------------------------------------
-```
-
-### Character art and visual development
-
-``` text
-  -----------------------------------------------------------------------
-  Tool / technology       Purpose                 Status
-  ----------------------- ----------------------- -----------------------
-  **Stable Diffusion**    Character concept and   Used
-                          visual exploration.     
-
-  **AUTOMATIC1111 Stable  Local interface used    Used
-  Diffusion WebUI**       for image generation.   
-
-  **Abyss Orange Mix**    Checkpoint used during  Used
-                          Clara's character-art   
-                          exploration.            
-  -----------------------------------------------------------------------
-```
-
-The generated character artwork is a visual reference for Clara. The
-in-application character is a separate 3D VRM avatar.
-
-### Development tools
-
-``` text
-  -----------------------------------------------------------------------
-  Tool                                Purpose
-  ----------------------------------- -----------------------------------
-  **Visual Studio Code**              Editing Python and C# project
-                                      files.
-
-  **Git**                             Source control and version
-                                      tracking.
-
-  **GitHub**                          Intended home for the source
-                                      repository and project
-                                      documentation.
-
-  **Windows 11**                      Primary development environment.
-  -----------------------------------------------------------------------
-```
-
-------------------------------------------------------------------------
-
-## Current Unity application roadmap
-
-<div align="center">
-  <img
-    src="model/stickers/Clara_Crying.png"
-    alt="Clara --- Crying chibi art"
-    style="display: block; margin-left: auto; margin-right: auto; width: 25%;"/>
-</div>
-
-The Unity application is being developed as a desktop-style companion
-interface. The initial target is a functional project running in the
-Unity Editor; a standalone executable or installer can come later.
-
-### 1. UI foundation
-
--   [x] Create the Unity Canvas and initial UI hierarchy.
--   [x] Create the right-side tool sidebar.
--   [x] Add sidebar buttons for chat, listening, view, background, and
-    options.
--   [x] Establish the dark minimalist visual style.
--   [x] Create the chat window and header.
--   [x] Add a scrollable conversation area.
--   [x] Create sample user and Clara message bubbles.
--   [x] Add the message input field and send button visually.
--   [x] Make the chat window draggable.
--   [x] Make the chat window collapsible and reopenable through the
-    sidebar.
--   [x] Connect the chat UI to the Python conversation backend.
--   [x] Dynamically create message bubbles from actual conversation
-    messages.
--   [x] Automatically scroll to the latest message.
--   [x] Preserve the chat window's last position when hidden and
-    reopened.
-
-### 2. Avatar presentation
-
--   [x] Set up a dedicated avatar camera and Render Texture.
--   [x] Display the Render Texture through a Unity UI RawImage.
--   [x] Separate the background from the avatar camera so camera
-    movement does not move the background.
--   [x] Create a camera pivot/target around Clara.
--   [x] Implement camera rotation and zoom controls.
--   [x] Add camera framing presets:
-    -   [x] Face
-    -   [x] Upper body
-    -   [x] Lower body
-    -   [x] Full body
-
-### 3. Listening mode
-
--   [ ] Create the listening-mode panel.
--   [ ] Implement push-to-talk using Unity microphone input.
--   [ ] Send recorded audio to the Python backend.
--   [ ] Transcribe speech using faster-whisper.
--   [ ] Add a visible recording indicator and microphone mute/disable
-    control.
--   [ ] Explore active listening with voice activity detection (VAD) as
-    a later feature.
-
-### 4. Background selector
-
--   [x] Create a background gallery accessible from the sidebar.
--   [x] Display image thumbnails and filenames.
--   [x] Allow the user to add their own background images.
--   [x] Support PNG and JPG images initially.
--   [x] Indicate the currently selected background.
--   [x] Save and restore the selected background.
-
-### 5. Character animation and expressions
-
--   [x] Add an idle animation (subtle movement, breathing, and
-    blinking).
--   [x] Implement audio-synchronized mouth movement.
--   [x] Explore VRM facial expressions.
--   [x] Connect conversational emotion metadata to avatar expressions.
--   [ ] Explore more detailed lip-sync using visemes or phoneme timing.
-
-### 6. Facecam / compact mode
-
--   [ ] Create a compact view focused on Clara's face and upper body.
--   [ ] Reduce or hide the main interface while in compact mode.
--   [ ] Provide a way to reveal the sidebar and controls.
--   [ ] Explore window resizing, always-on-top behaviour, and desktop
-    integration later.
-
-### 7. Options and customization
-
--   [ ] Add an options/settings page.
--   [ ] Add audio input and output device settings.
--   [ ] Add sound and voice settings.
--   [ ] Investigate clothing customization based on Clara's VRM model
-    structure.
--   [ ] Add other user preferences as the application develops.
-
-### 8. Backend integration and distribution
-
--   [x] Wrap the existing Python conversation workflow in a local
-    FastAPI service.
--   [x] Define a stable JSON request/response format between Unity and
-    Python.
--   [x] Return response text and optional emotion/animation metadata.
--   [x] Make generated audio accessible to Unity for playback and
-    lip-sync.
--   [x] Connect Unity chat input and output to the backend.
--   [ ] Improve startup/shutdown handling for local services.
--   [x] Document installation and setup.
--   [ ] Consider standalone Windows packaging.
-
-------------------------------------------------------------------------
-
-## Planned Python ↔ Unity communication
-
-<div align="center">
-  <img
-    src="model/stickers/Clara_Sleepy.png"
-    alt="Clara --- Sleepy chibi art"
-    style="display: block; margin-left: auto; margin-right: auto; width: 25%;"/>
-</div>
-
-The intended integration uses a local API. This is a design direction,
-not a claim that the API is already implemented.
-
-A simplified request could look like:
-
-``` json
-{
-  "message": "Hey Clara, how are you?"
-}
-```
-
-A simplified response could look like:
-
-``` json
-{
-  "text": "I'm doing alright. It's nice to hear from you.",
-  "emotion": "relaxed",
-  "intensity": 0.4,
-  "animation": "subtle_head_turn"
-}
-```
-
-Unity would use the returned text to update the conversation panel,
-emotion metadata to select a supported avatar expression, and optional
-audio data from the backend to play Clara's spoken response.
-
-The final API format, error handling, and audio-delivery method still
-need to be designed.
-
-------------------------------------------------------------------------
-
-## Suggested repository structure
-
-The exact layout may change as the project grows. This is a suggested
-organization, not a claim that the current local folders already match
-it.
-
-``` text
-Project-Anima/
-│
-├── README.md
-├── .gitignore
-│
-├── Python/
-│   ├── main.py
-│   ├── database.py
-│   ├── speech_to_text.py
-│   ├── tts_client.py
-│   └── ...
-│
-├── Unity/
-│   └── ClaraApplication/
-│       ├── Assets/
-│       ├── Packages/
-│       └── ProjectSettings/
-│
-├── docs/
-│   └── images/
-│       └── clara-character.png
-│
-└── ...
-```
-
-------------------------------------------------------------------------
-
-## Development notes
-
--   The Python backend and Unity frontend are being developed separately
-    before their API integration.
--   SQLite is intended to remain the local persistent
-    conversation-history store.
--   Unity will own avatar presentation, UI, and response-audio playback
-    so that mouth movement can be synchronized with audio.
--   Push-to-talk is the first planned microphone interaction. Active
-    listening is a later feature and should use voice activity detection
-    rather than continuously submitting unsegmented audio.
--   The avatar camera is intended to render independently from the
-    background and the rest of the UI.
--   The project is experimental and under active development. Roadmap
-    items are not necessarily implemented yet.
-
-------------------------------------------------------------------------
-
-## Setup notes
-
-This repository is still being organized. Setup instructions should be
-completed and tested before being treated as a reliable installation
-guide.
-
-### Prerequisites
-
--   Windows 11
--   Python (use the backend's finalized environment version)
--   Unity Hub and Unity **2022.3.18f1 LTS**
--   Git
--   Ollama, with the required local model downloaded
--   Additional Python audio dependencies required by the selected
-    microphone and TTS workflow
-
-### Important setup considerations
-
--   Do not commit `.venv` or other virtual-environment folders.
--   Do not commit API keys, passwords, private configuration files, or
-    personal data.
--   Do not commit generated databases containing private conversations.
--   Large model files and generated audio should generally be kept
-    outside source control.
--   Check the licenses and redistribution terms for models, checkpoints,
-    packages, and generated assets before distributing them.
-
-------------------------------------------------------------------------
-
-## Project status
-
-Project Anima is a personal experimental project under active
-development. Current work is focused on building the Unity desktop
-interface and avatar presentation, while retaining the existing Python
-AI prototype as the foundation for future integration.
-
-**The long-term goal is a locally runnable, character-focused AI
-companion that users can interact with through text and voice.**
+- **Text and voice chat:** Type messages or hold the microphone button to talk to Clara.
+- **Local AI responses:** Ollama and LangChain generate replies using conversation history.
+- **Speech:** faster-whisper transcribes your voice, and Kokoro TTS generates Clara's voice.
+- **3D avatar:** Clara has idle and talking animations, facial expressions, and audio-based lip-sync.
+- **Camera controls:** Rotate, zoom, or switch between face, upper-body, lower-body, and full-body views.
+- **Chat window:** Draggable, collapsible, and scrollable, with saved conversation history.
+- **Custom backgrounds:** Choose PNG/JPG backgrounds from a thumbnail carousel. The selection is remembered.
+- **Time awareness:** Clara can use the computer's current local date and time in conversation.
+- **Proactive conversation:** Clara can occasionally start a follow-up, check in, or share a thought after a period of inactivity. A long-absence greeting is also implemented.
+
+## How it works
+
+| Unity frontend | Python backend |
+| --- | --- |
+| 3D VRM avatar and animations | Ollama language model |
+| Chat interface and microphone recording | LangChain conversation flow |
+| Backgrounds and camera controls | SQLite conversation history |
+| Voice playback and lip-sync | faster-whisper speech recognition |
+| Inactivity timer and UI controls | Kokoro text-to-speech |
+| | FastAPI local HTTP endpoints |
+
+Unity sends messages and recorded audio to the Python backend through a **local FastAPI server**. Python returns Clara's replies, transcriptions, and expression information. Unity displays and plays the results.
+
+### Main tools
+
+**AI and Python:** Python, Ollama (Qwen3-based Clara model), LangChain, FastAPI, SQLite, faster-whisper, Kokoro TTS, PyAudio (earlier Python microphone prototype).
+
+**Unity:** Unity 2022.3.18f1 LTS, C#, UniVRM / VRM 1.0, TextMeshPro, Unity UI, Render Texture.
+
+**Art and development:** Stable Diffusion (AUTOMATIC1111, Abyss Orange Mix), Visual Studio Code, Git, GitHub.
+
+## Current roadmap
+
+### Completed
+
+- [x] Unity sidebar, draggable chat window, and conversation history
+- [x] Unity-to-Python API connection
+- [x] Text chat, microphone recording, and speech transcription
+- [x] Generated voice, lip-sync, facial expressions, and talking animation
+- [x] Avatar camera controls and framing presets
+- [x] Background image selector with saved selection
+- [x] Current date/time context for Clara
+- [x] Proactive follow-ups, check-ins, and spontaneous remarks
+- [x] Adjustable inactivity timers and cooldowns
+
+### Next steps
+
+- [ ] Improve microphone feedback and add device selection
+- [ ] Explore hands-free listening with voice activity detection
+- [ ] Improve proactive messages to avoid repetitive topics
+- [ ] Test and refine long-absence greetings
+- [ ] Build an options/settings panel
+- [ ] Add a compact desktop companion mode
+- [ ] Improve startup and shutdown of local AI services
+- [ ] Package a standalone Windows application
+
+## Running the project
+
+This is currently a **development project**, not a ready-to-install application.
+
+1. Install Unity **2022.3.18f1 LTS** and open the Unity project.
+2. Set up the Python environment and required packages.
+3. Install Ollama and the local model used by Clara.
+4. Start Ollama and the Kokoro TTS service.
+5. Start the FastAPI backend:
+
+   ```powershell
+   python -m uvicorn api:app --host 127.0.0.1 --port 8001
+   ```
+
+6. Run the Unity application in the Editor.
+
+The backend runs locally at `http://127.0.0.1:8001`. Full installation instructions and automated startup are still planned.
+
+## Project files
+
+Key Python files include:
+
+| File | Purpose |
+| --- | --- |
+| `main.py` | AI conversation setup |
+| `api.py` | FastAPI endpoints |
+| `database.py` | Chat history |
+| `char_personality.py` | Clara's personality |
+| `system_context.py` | Local date and time |
+| `speech_to_text.py` | Speech recognition |
+| `tts_client.py` | Kokoro TTS connection |
+
+The Unity project contains the UI, avatar, camera, microphone, chat, and proactive conversation controllers.
+
+## Notes
+
+- The main AI services run locally. No general computer-control permissions are needed for Clara's date/time awareness.
+- Keep private conversation databases, virtual environments, API keys, and large model files out of Git.
+- Check software and asset licenses before redistributing the project.
+
+---
+
+*Project Anima is an ongoing personal experiment in conversational AI and interactive characters.*
