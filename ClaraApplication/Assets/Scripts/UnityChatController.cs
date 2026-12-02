@@ -28,7 +28,12 @@ public class UnityChatController : MonoBehaviour
     [Header("Clara Expressions")]
     [SerializeField] private ClaraExpressionController claraExpressionController;
 
+    public event System.Action UserMessageSubmitted;
+
     private bool isWaitingForResponse;
+    private bool isProactiveRequestPending;
+    private bool isProactiveProcessing;
+    public bool HistoryLoaded { get; private set; }
 
     [Serializable]
     private class ChatRequest
@@ -90,28 +95,6 @@ public class UnityChatController : MonoBehaviour
         SendMessage();
     }
 
-    // public void SendMessage()
-    // {
-    //     if (isWaitingForResponse)
-    //     return;
-
-    //     string text = messageInput.text.Trim();
-
-    //     if (string.IsNullOrWhiteSpace(text))
-    //         return;
-
-    //     // Clear the input before sending.
-    //     messageInput.SetTextWithoutNotify("");
-
-    //     // Remove focus so Enter isn't processed again.
-    //     messageInput.DeactivateInputField();
-
-    //     // Display the user's message.
-    //     CreateMessage(text, true);
-        
-    //     StartCoroutine(SendToPython(text));
-    // }
-
     public void SendMessage()
     {
         // Called by send button or enter key
@@ -132,11 +115,14 @@ public class UnityChatController : MonoBehaviour
 
     private bool SubmitMessageText(string text)
     {
-            if (isWaitingForResponse)
+        if (isWaitingForResponse)
         {
             Debug.Log("Clara is still processing a message.");
             return false;
         }
+
+        if (IsBusy)
+            return false;
 
         if (string.IsNullOrWhiteSpace(text))
             return false;
@@ -145,6 +131,9 @@ public class UnityChatController : MonoBehaviour
 
         // Create the user's message bubble.
         CreateMessage(text, true);
+
+        // Reset the proactive inactivity timer.
+        UserMessageSubmitted?.Invoke();
 
         // Use our existing Python conversation API.
         StartCoroutine(SendToPython(text));
@@ -225,6 +214,9 @@ public class UnityChatController : MonoBehaviour
 
     private IEnumerator LoadHistory()
     {
+
+        HistoryLoaded = false;
+
         using (UnityWebRequest request =
             UnityWebRequest.Get(apiUrl + "/history"))
         {
@@ -237,6 +229,7 @@ public class UnityChatController : MonoBehaviour
                     "Could not load Clara history: " +
                     request.error
                 );
+                HistoryLoaded = true;
                 yield break;
             }
 
@@ -251,7 +244,7 @@ public class UnityChatController : MonoBehaviour
                 Destroy(child.gameObject);
             }
 
-            if (history.messages != null)
+            if (history != null && history.messages != null)
             {
                 foreach (HistoryMessage msg in history.messages)
                 {
@@ -263,6 +256,9 @@ public class UnityChatController : MonoBehaviour
             }
 
             StartCoroutine(ScrollToBottom());
+
+            // Tell the initiative system that the conversation history is ready.
+            HistoryLoaded = true;
         }
     }
 
@@ -379,6 +375,56 @@ public class UnityChatController : MonoBehaviour
                 Destroy(previousClip);
         }
     }
+
+
+    public bool IsBusy =>
+        isWaitingForResponse ||
+        isProactiveRequestPending ||
+        isProactiveProcessing;
+
+    public bool IsTyping =>
+        messageInput != null &&
+        messageInput.isFocused &&
+        !string.IsNullOrWhiteSpace(messageInput.text);
+
+    public void SetProactiveRequestPending(bool pending)
+    {
+        isProactiveRequestPending = pending;
+    }
+
+    public void ShowProactiveMessage(
+        string text,
+        string emotion,
+        float intensity)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+            return;
+
+        // The Python endpoint has already saved this message.
+        // We only need to display and perform it.
+        CreateMessage(text, false);
+
+        if (claraExpressionController != null)
+        {
+            claraExpressionController.SetEmotion(
+                emotion,
+                intensity
+            );
+        }
+
+        StartCoroutine(PerformProactiveSpeech(text));
+    }
+
+    private IEnumerator PerformProactiveSpeech(string text)
+    {
+        isProactiveProcessing = true;
+
+        // Reuse our existing Kokoro playback coroutine.
+        yield return StartCoroutine(PlayClaraSpeech(text));
+
+        isProactiveProcessing = false;
+    }
+
 
 
 }

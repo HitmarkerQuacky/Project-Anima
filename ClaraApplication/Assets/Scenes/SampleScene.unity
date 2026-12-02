@@ -7414,6 +7414,7 @@ GameObject:
   - component: {fileID: 2067574373}
   - component: {fileID: 2067574374}
   - component: {fileID: 2067574375}
+  - component: {fileID: 2067574376}
   m_Layer: 5
   m_Name: MainCanvas
   m_TagString: Untagged
@@ -7566,6 +7567,27 @@ MonoBehaviour:
   thumbnailPrefab: {fileID: -4290952315531301109, guid: b776d13e044c95c46ac3d728226410a2, type: 3}
   thumbnailWidth: 250
   centreDuration: 0.3
+--- !u!114 &2067574376
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2067574368}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8147b8cd96010048a3fd630cb2994fa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  chatController: {fileID: 2067574374}
+  microphone: {fileID: 1861986146}
+  claraAudioSource: {fileID: 2014414410}
+  apiUrl: http://127.0.0.1:8001
+  proactiveEnabled: 1
+  minIdleMinutes: 1
+  maxIdleMinutes: 1.5
+  initiationChance: 1
+  reunionAfterDays: 14
 --- !u!21 &2117704360
 Material:
   serializedVersion: 8

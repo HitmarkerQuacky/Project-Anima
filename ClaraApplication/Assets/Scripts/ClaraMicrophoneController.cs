@@ -33,6 +33,7 @@ public class ClaraMicrophoneController : MonoBehaviour,
     private bool isRecording;
     private bool isTranscribing;
     private float recordingStartTime;
+    public bool IsBusy => isRecording || isTranscribing;
 
     [Serializable]
     private class TranscriptionResponse

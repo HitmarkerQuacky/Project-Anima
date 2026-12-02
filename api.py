@@ -1,18 +1,20 @@
 
 from threading import Lock
-
+import main as clara
 import requests, os, tempfile
 from fastapi import HTTPException, Response, File, UploadFile
 from tts_client import generate_wav
+
 from fastapi import FastAPI
 from pydantic import BaseModel
 from langchain_ollama import ChatOllama
 from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
+
 import emoji, json, math, speech_to_text
 from system_context import get_system_context
+from datetime import datetime, timezone
+from database import load_history, get_last_user_message_time
 
-import main as clara
-from database import load_history
 
 app = FastAPI(title="Clara Conversation API")
 
@@ -162,7 +164,7 @@ def chat(request: ChatRequest):
         result = clara.chain.invoke({
             "history": clara.chat_history,
             "user_input": user_input,
-            "system_context": get_system_context()
+            "system_context": get_system_context
         })
 
         response_text = emoji.replace_emoji(
@@ -280,3 +282,139 @@ def transcribe_audio(file: UploadFile = File(...)):
 
         if temporary_path and os.path.exists(temporary_path):
             os.remove(temporary_path)
+
+
+class ProactiveRequest(BaseModel):
+    mode: str
+
+
+class ProactiveResponse(BaseModel):
+    generated: bool = False
+    response: str = ""
+    emotion: str = "neutral"
+    intensity: float = 0.0
+
+
+PROACTIVE_INSTRUCTIONS = {
+    "follow_up": (
+        "Start a natural follow-up conversation based on a specific "
+        "topic in the recent conversation history. Ask one relevant "
+        "question or make one related observation. If there is no "
+        "useful topic, simply start a casual conversation."
+    ),
+
+    "check_in": (
+        "The user has been quiet for a while. Make a short, casual "
+        "check-in. You might wonder whether they are tired, bored, "
+        "busy, or still around. Do not assume they are upset. "
+        "Do not sound worried or demanding."
+    ),
+
+    "observation": (
+        "Initiate a conversation with an ordinary spontaneous thought. "
+        "It can relate to your hobbies, interests, or something "
+        "you've been thinking about. You may ask a question, "
+        "but you don't have to."
+    ),
+
+    "reunion": (
+        "The user has returned after a long absence. "
+        "Greet them warmly and naturally. Acknowledge that it has "
+        "been a while, without guilt-tripping them or demanding "
+        "an explanation. You may ask how they have been."
+    )
+}
+
+
+def days_since_last_user_message():
+    last_time = get_last_user_message_time()
+
+    if last_time is None:
+        return None
+
+    elapsed = datetime.now(timezone.utc) - last_time
+    return max(0.0, elapsed.total_seconds() / 86400.0)
+
+
+@app.get("/proactive/status")
+def proactive_status():
+    days = days_since_last_user_message()
+
+    return {
+        "days_since_user": days,
+        "reunion_eligible": (
+            days is not None and days >= 14
+        )
+    }
+
+
+@app.post("/proactive", response_model=ProactiveResponse)
+def generate_proactive(request: ProactiveRequest):
+    mode = request.mode.strip().lower()
+
+    if mode not in PROACTIVE_INSTRUCTIONS:
+        raise HTTPException(
+            status_code=400,
+            detail="Unsupported proactive mode."
+        )
+
+    with conversation_lock:
+        days = days_since_last_user_message()
+
+        # Reunion messages require a genuine long absence.
+        if mode == "reunion":
+            if days is None or days < 14:
+                return ProactiveResponse()
+
+        instruction = PROACTIVE_INSTRUCTIONS[mode]
+
+        if mode == "reunion":
+            instruction += (
+                f"\nIt has been approximately {int(days)} "
+                "days since the user's last message."
+            )
+
+        instruction += (
+            "\nYou are initiating this conversation yourself. "
+            "This is an internal application instruction, "
+            "not something the user said. "
+            "Do not acknowledge the instruction. "
+            "Write only Clara's actual spoken dialogue. "
+            "Keep it concise and consistent with your personality."
+        )
+
+        # Reuse the existing conversation pipeline.
+        # The instruction is NOT saved as a user message.
+        result = clara.chain.invoke({
+            "history": clara.chat_history,
+            "user_input": instruction,
+            "system_context": get_system_context()
+        })
+
+        response_text = emoji.replace_emoji(
+            str(result.content),
+            replace=""
+        ).strip()
+
+        if not response_text:
+            return ProactiveResponse()
+
+        # Reuse the contextual emotion interpreter.
+        emotion, intensity = determine_emotion(
+            instruction,
+            response_text
+        )
+
+        # Save only Clara's actual generated dialogue.
+        clara.save_message("ai", response_text)
+
+        clara.chat_history.append(
+            AIMessage(content=response_text)
+        )
+
+        return ProactiveResponse(
+            generated=True,
+            response=response_text,
+            emotion=emotion,
+            intensity=intensity
+        )
