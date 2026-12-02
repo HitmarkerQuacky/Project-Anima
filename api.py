@@ -9,6 +9,7 @@ from pydantic import BaseModel
 from langchain_ollama import ChatOllama
 from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
 import emoji, json, math, speech_to_text
+from system_context import get_system_context
 
 import main as clara
 from database import load_history
@@ -160,7 +161,8 @@ def chat(request: ChatRequest):
         # Reuse the existing LangChain prompt and Ollama model.
         result = clara.chain.invoke({
             "history": clara.chat_history,
-            "user_input": user_input
+            "user_input": user_input,
+            "system_context": get_system_context()
         })
 
         response_text = emoji.replace_emoji(

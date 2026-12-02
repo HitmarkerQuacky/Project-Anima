@@ -6156,7 +6156,7 @@ MonoBehaviour:
   sampleRate: 16000
   maxRecordingSeconds: 30
   buttonBackground: {fileID: 598678771}
-  idleColor: {r: 0.14509805, g: 0.18039216, b: 0.21960784, a: 1}
+  idleColor: {r: 0.8980392, g: 0.91764706, b: 0.9411765, a: 1}
   recordingColor: {r: 1, g: 0, b: 0, a: 1}
 --- !u!1 &1932060799
 GameObject:
