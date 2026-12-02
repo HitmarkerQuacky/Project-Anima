@@ -1,24 +1,21 @@
 # Project Anima — Clara
-
 <div align="center">
-  <img src="model/stickers/Clara_Happy.png" alt="Clara chibi artwork" width="180" />
+  <img src="model/ChatGPT Image Dec 1, 2026, 11_04_53 PM-1.png" alt="Clara character concept artwork" width="600" />
+  <br>
+  <i>Clara's concept artwork. Her in-app appearance uses a separate 3D VRM avatar.</i>
 </div>
+<br><br>
 
 **Project Anima** is a personal desktop AI companion featuring **Clara**, a 3D anime-style character. It combines a local Python AI backend with a Unity interface for text and voice conversations.
 
 **Status:** In development · Functional prototype  
 **Platform:** Windows 11  
-**Built with:** Unity, Python, Ollama
+**Built using:** Unity, Python, Ollama, Qwen-3
 
-## Meet Clara
-
+## Currently working
 <div align="center">
-  <img src="model/Clara.png" alt="Clara character concept artwork" width="480" />
+  <img src="model/stickers/Clara_Happy.png" alt="Clara chibi artwork" width="180" />
 </div>
-
-*Clara's concept artwork. Her in-app appearance uses a separate 3D VRM avatar.*
-
-## What works now
 
 - **Text and voice chat:** Type messages or hold the microphone button to talk to Clara.
 - **Local AI responses:** Ollama and LangChain generate replies using conversation history.
@@ -43,15 +40,30 @@
 
 Unity sends messages and recorded audio to the Python backend through a **local FastAPI server**. Python returns Clara's replies, transcriptions, and expression information. Unity displays and plays the results.
 
-### Main tools
+## Main tools
 
-**AI and Python:** Python, Ollama (Qwen3-based Clara model), LangChain, FastAPI, SQLite, faster-whisper, Kokoro TTS, PyAudio (earlier Python microphone prototype).
+<div align="center">
+  <img src="https://uxwing.com/wp-content/themes/uxwing/download/brands-and-social-media/unity-game-engine-icon.png" alt="" width="75" />
+  <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Python-logo-notext.svg/3840px-Python-logo-notext.svg.png" alt="" width="75" />
+  <img src="https://images.seeklogo.com/logo-png/59/1/ollama-logo-png_seeklogo-593420.png" alt="" width="75" />
+  <img src="https://qianwen-res.oss-accelerate-overseas.aliyuncs.com/logo_qwen3.png" alt="" height="75" />
+</div>
+
+**AI and Python:** Python, Ollama (Qwen3-based Clara model), LangChain, FastAPI, SQLite, faster-whisper, and Kokoro TTS.
 
 **Unity:** Unity 2022.3.18f1 LTS, C#, UniVRM / VRM 1.0, TextMeshPro, Unity UI, Render Texture.
 
 **Art and development:** Stable Diffusion (AUTOMATIC1111, Abyss Orange Mix), Visual Studio Code, Git, GitHub.
 
+<div align="center">
+  <img src="model/Clara Nervous Expression.png" alt="Clara nervously looking away" width="600" />
+</div>
+
 ## Current roadmap
+
+<div align="center">
+  <img src="model/stickers/Clara_Crying.png" alt="Clara character concept artwork" width="180" />
+</div>
 
 ### Completed
 
@@ -118,4 +130,8 @@ The Unity project contains the UI, avatar, camera, microphone, chat, and proacti
 
 ---
 
-*Project Anima is an ongoing personal experiment in conversational AI and interactive characters.*
+<div align="center">
+  <img src="model/ChatGPT Image Dec 1, 2026, 11_04_53 PM-2.png" alt="" width="600" />
+  <br>
+  <i>Project Anima is an ongoing personal experiment in conversational AI and interactive characters.</i>
+</div>
