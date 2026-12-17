@@ -13,6 +13,7 @@ public class BackgroundSelector : MonoBehaviour
     [SerializeField] private GameObject selectorBar;
     [SerializeField] private Image backgroundLayer;
     [SerializeField] private TMP_Text selectedFileName;
+    [SerializeField] private RectTransform chatWindow;
 
     [Header("Carousel References")]
     [SerializeField] private ScrollRect scrollRect;
@@ -25,6 +26,7 @@ public class BackgroundSelector : MonoBehaviour
     [SerializeField] private float centreDuration = 0.3f;
 
     private const string SaveKey = "ClaraSelectedBackground";
+    private const float ChatGap = 20f;
 
     private string folderPath;
     private string selectedName = "";
@@ -37,6 +39,9 @@ public class BackgroundSelector : MonoBehaviour
         new Dictionary<string, Sprite>();
 
     private Coroutine centreCoroutine;
+    private Vector2 chatPositionBeforeOpening;
+    private Vector2 liftedChatPosition;
+    private bool chatWasLifted;
 
     private void Awake()
     {
@@ -77,7 +82,12 @@ public class BackgroundSelector : MonoBehaviour
 
     public void OpenSelector()
     {
-        selectorBar.SetActive(true);
+        if (!selectorBar.activeSelf)
+        {
+            selectorBar.SetActive(true);
+            LiftChatAboveSelector();
+        }
+
         RefreshGallery();
     }
 
@@ -90,6 +100,35 @@ public class BackgroundSelector : MonoBehaviour
         }
 
         selectorBar.SetActive(false);
+
+        // A drag while the picker is open replaces the previous position.
+        if (chatWasLifted && chatWindow.anchoredPosition == liftedChatPosition)
+            chatWindow.anchoredPosition = chatPositionBeforeOpening;
+
+        chatWasLifted = false;
+    }
+
+    private void LiftChatAboveSelector()
+    {
+        if (chatWindow == null)
+            return;
+
+        var picker = (RectTransform)selectorBar.transform;
+        Transform chatParent = chatWindow.parent;
+        float pickerTop = chatParent.InverseTransformPoint(
+            picker.TransformPoint(new Vector3(0f, picker.rect.yMax, 0f))
+        ).y;
+        float chatBottom = chatParent.InverseTransformPoint(
+            chatWindow.TransformPoint(new Vector3(0f, chatWindow.rect.yMin, 0f))
+        ).y;
+        float lift = pickerTop + ChatGap - chatBottom;
+        if (lift <= 0f)
+            return;
+
+        chatPositionBeforeOpening = chatWindow.anchoredPosition;
+        liftedChatPosition = chatPositionBeforeOpening + Vector2.up * lift;
+        chatWindow.anchoredPosition = liftedChatPosition;
+        chatWasLifted = true;
     }
 
     public void RefreshGallery()

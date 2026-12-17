@@ -6,6 +6,7 @@ using System.Text;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.Networking;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 public class ClaraMicrophoneController : MonoBehaviour,
@@ -23,11 +24,11 @@ public class ClaraMicrophoneController : MonoBehaviour,
     [SerializeField] private int maxRecordingSeconds = 30;
 
     [Header("UI")]
-    [SerializeField] private Image buttonBackground;
-    [SerializeField] private Color idleColor =
-        new Color(0.145f, 0.18f, 0.22f);
+    [FormerlySerializedAs("buttonBackground")]
+    [SerializeField] private Image recordingIndicator;
     [SerializeField] private Color recordingColor = Color.red;
 
+    private Color idleIndicatorColor;
     private AudioClip recordedClip;
     private string microphoneDevice;
     private bool isRecording;
@@ -39,6 +40,18 @@ public class ClaraMicrophoneController : MonoBehaviour,
     private class TranscriptionResponse
     {
         public string text;
+    }
+
+    private void Awake()
+    {
+        if (recordingIndicator != null)
+            idleIndicatorColor = recordingIndicator.color;
+    }
+
+    private void SetRecordingIndicator(bool recording)
+    {
+        if (recordingIndicator != null)
+            recordingIndicator.color = recording ? recordingColor : idleIndicatorColor;
     }
 
     public void OnPointerDown(PointerEventData eventData)
@@ -102,8 +115,7 @@ public class ClaraMicrophoneController : MonoBehaviour,
         recordingStartTime = Time.realtimeSinceStartup;
         isRecording = true;
 
-        if (buttonBackground != null)
-            buttonBackground.color = recordingColor;
+        SetRecordingIndicator(true);
 
         Debug.Log("Recording started.");
     }
@@ -114,6 +126,7 @@ public class ClaraMicrophoneController : MonoBehaviour,
             return;
 
         isRecording = false;
+        SetRecordingIndicator(false);
 
         int recordedFrames =
             Microphone.GetPosition(microphoneDevice);
@@ -133,9 +146,6 @@ public class ClaraMicrophoneController : MonoBehaviour,
 
         Destroy(recordedClip);
         recordedClip = null;
-
-        if (buttonBackground != null)
-            buttonBackground.color = idleColor;
 
         if (samples == null ||
             recordedFrames < frequency / 5)
@@ -274,7 +284,6 @@ public class ClaraMicrophoneController : MonoBehaviour,
             recordedClip = null;
         }
 
-        if (buttonBackground != null)
-            buttonBackground.color = idleColor;
+        SetRecordingIndicator(false);
     }
 }
