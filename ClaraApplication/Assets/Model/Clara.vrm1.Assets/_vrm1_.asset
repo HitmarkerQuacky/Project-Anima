@@ -57,16 +57,16 @@ MonoBehaviour:
     OffsetFromHead: {x: -0, y: 0.06, z: 0}
     LookAtType: 0
     HorizontalOuter:
-      CurveXRangeDegree: 90
+      CurveXRangeDegree: 18
       CurveYRangeDegree: 12
     HorizontalInner:
-      CurveXRangeDegree: 90
+      CurveXRangeDegree: 13
       CurveYRangeDegree: 8
     VerticalDown:
-      CurveXRangeDegree: 90
+      CurveXRangeDegree: 18
       CurveYRangeDegree: 10
     VerticalUp:
-      CurveXRangeDegree: 90
+      CurveXRangeDegree: 18
       CurveYRangeDegree: 10
   FirstPerson:
     Renderers:
