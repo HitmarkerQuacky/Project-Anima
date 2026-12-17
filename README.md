@@ -21,7 +21,8 @@
 - **Local AI responses:** Ollama and LangChain generate replies using conversation history.
 - **Speech:** faster-whisper transcribes your voice, and Kokoro TTS generates Clara's voice.
 - **3D avatar:** Clara has idle and talking animations, facial expressions, and audio-based lip-sync.
-- **Camera controls:** Rotate, zoom, or switch between face, upper-body, lower-body, and full-body views.
+- **Animation picker:** Use the running icon between Camera and Backgrounds to preview dances and poses. Clips play once and blend back into idle. Scroll or drag the picker when it has more than five clips.
+- **Camera controls:** Rotate, zoom, or switch between face, upper-body, lower-body, and full-body views. The eye button switches Clara between tracking the camera and looking at a fixed point, including during animation playback.
 - **Chat window:** Draggable, collapsible, and scrollable, with saved conversation history.
 - **Custom backgrounds:** Choose PNG/JPG backgrounds from a thumbnail carousel. The selection is remembered.
 - **Time awareness:** Clara can use the computer's current local date and time in conversation.
